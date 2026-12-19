@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="{{NOMBRE_COMPLETO}}" />
+  <meta name="description" content="Curriculum Vitae - {{NOMBRE_COMPLETO}}" />
   <title>CV - {{NOMBRE_COMPLETO}}</title>
   <style>
     :root {
       --accent-color: #1e3a5f;
+      --link-color: #1d4ed8;
+      --link-bg: #eff6ff;
+      --link-border: #bfdbfe;
       --text-primary: #0f172a;
       --text-body: #1e293b;
       --text-muted: #475569;
       --text-subtle: #334155;
       --border-subtle: #cbd5e1;
-      --font-size: 9.2pt;
+      --font-size: 9.5pt;
       --line-height: 1.38;
     }
 
@@ -25,6 +30,9 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-variant-ligatures: none;
+      -webkit-font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
     }
 
     html, body {
@@ -33,17 +41,37 @@
       line-height: var(--line-height);
       color: var(--text-body);
       background: #ffffff;
+      font-variant-ligatures: none;
+      -webkit-font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
     a {
-      color: var(--accent-color);
-      text-decoration: none;
+      color: var(--link-color);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 0.9px;
+      font-weight: 500;
     }
 
     a:hover {
+      color: #1e40af;
+    }
+
+    /* Enlaces de proyectos / demos clicables resaltados en PDF sin romper ATS */
+    a.project-link {
+      color: var(--link-color);
+      background: var(--link-bg);
+      border: 1px solid var(--link-border);
+      border-radius: 3px;
+      padding: 0.5px 4px;
+      font-style: normal;
+      font-weight: 600;
       text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
     }
 
     .cv-container {
@@ -73,11 +101,16 @@
       margin-top: 2px;
     }
 
-    .header-contact {
+    address.header-contact {
+      font-style: normal;
       margin-top: 5px;
-      font-size: 8.6pt;
+      font-size: 9pt;
       color: var(--text-subtle);
-      line-height: 1.45;
+      line-height: 1.42;
+    }
+
+    .header-contact p {
+      margin: 0;
     }
 
     /* Secciones */
@@ -86,7 +119,7 @@
     }
 
     .section-title {
-      font-size: 10pt;
+      font-size: 10.2pt;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -116,7 +149,7 @@
       color: var(--text-primary);
     }
 
-    /* Bloques de experiencia / proyectos / educación */
+    /* Bloques de experiencia, proyectos y educación (flujo vertical 1 columna) */
     .entry {
       margin-bottom: 6.5px;
       break-inside: avoid;
@@ -127,28 +160,29 @@
       margin-bottom: 0;
     }
 
-    .entry-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-    }
-
     .entry-title {
-      font-size: 9.5pt;
+      font-size: 9.8pt;
       font-weight: 700;
       color: var(--text-primary);
+      line-height: 1.25;
+      margin: 0;
     }
 
     .entry-meta {
-      font-size: 8.45pt;
-      font-weight: 600;
+      font-size: 9pt;
       color: var(--text-muted);
-      white-space: nowrap;
+      margin-top: 1px;
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+
+    .entry-dates {
+      font-weight: 600;
+      color: var(--accent-color);
     }
 
     .entry-subtitle {
-      font-size: 8.55pt;
+      font-size: 8.9pt;
       font-style: italic;
       color: var(--text-subtle);
       margin-top: 1px;
@@ -189,95 +223,94 @@
 <body>
   <div class="cv-container">
     <header class="header">
-      <div class="header-name">{{NOMBRE_COMPLETO}}</div>
-      <div class="header-headline">{{TITULAR_PROFESIONAL}}</div>
-      <div class="header-contact">
-        <div>{{CIUDAD_PAIS}} · {{TELEFONO}} · <a href="mailto:{{EMAIL}}">{{EMAIL}}</a></div>
-        <div><a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a> · <a href="{{PORTAFOLIO_URL}}">{{PORTAFOLIO_DISPLAY}}</a></div>
-      </div>
+      <h1 class="header-name">{{NOMBRE_COMPLETO}}</h1>
+      <p class="header-headline">{{TITULAR_PROFESIONAL}}</p>
+      <address class="header-contact">
+        <p>{{CIUDAD_PAIS}} · {{TELEFONO}} · <a href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+        <p><a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a> · <a href="{{PORTAFOLIO_URL}}">{{PORTAFOLIO_DISPLAY}}</a></p>
+      </address>
     </header>
 
-    <section class="section">
-      <h2 class="section-title">Perfil Profesional</h2>
-      <p class="summary">
-        {{RESUMEN_PROFESIONAL_VERIFICADO}}
-      </p>
-    </section>
+    <main>
+      <section class="section">
+        <h2 class="section-title">Perfil Profesional</h2>
+        <p class="summary">
+          {{RESUMEN_PROFESIONAL_VERIFICADO}}
+        </p>
+      </section>
 
-    <section class="section">
-      <h2 class="section-title">Habilidades Clave</h2>
-      <ul class="skills-list">
-        <li><strong>{{CATEGORIA_HABILIDAD_1}}:</strong> {{LISTA_HABILIDADES_1}}</li>
-        <li><strong>{{CATEGORIA_HABILIDAD_2}}:</strong> {{LISTA_HABILIDADES_2}}</li>
-        <li><strong>{{CATEGORIA_HABILIDAD_3}}:</strong> {{LISTA_HABILIDADES_3}}</li>
-      </ul>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">Experiencia Laboral</h2>
-
-      <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">{{CARGO_REAL_1}} — {{EMPRESA_1}}</div>
-          <div class="entry-meta">{{MES_INICIO_1}} – {{MES_FIN_O_ACTUALIDAD_1}}</div>
-        </div>
-        <div class="entry-subtitle">{{UBICACION_1}} · {{MODALIDAD_1}}</div>
-        <ul class="bullets">
-          <li>{{LOGRO_O_RESPONSABILIDAD_1_A}}</li>
-          <li>{{LOGRO_O_RESPONSABILIDAD_1_B}}</li>
+      <section class="section">
+        <h2 class="section-title">Habilidades Clave</h2>
+        <ul class="skills-list">
+          <li><strong>{{CATEGORIA_HABILIDAD_1}}:</strong> {{LISTA_HABILIDADES_1}}</li>
+          <li><strong>{{CATEGORIA_HABILIDAD_2}}:</strong> {{LISTA_HABILIDADES_2}}</li>
+          <li><strong>{{CATEGORIA_HABILIDAD_3}}:</strong> {{LISTA_HABILIDADES_3}}</li>
         </ul>
-      </div>
+      </section>
 
-      <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">{{CARGO_REAL_2}} — {{EMPRESA_2}}</div>
-          <div class="entry-meta">{{MES_INICIO_2}} – {{MES_FIN_2}}</div>
-        </div>
-        <div class="entry-subtitle">{{UBICACION_2}} · {{MODALIDAD_2}}</div>
-        <ul class="bullets">
-          <li>{{LOGRO_O_RESPONSABILIDAD_2_A}}</li>
-          <li>{{LOGRO_O_RESPONSABILIDAD_2_B}}</li>
+      <section class="section">
+        <h2 class="section-title">Experiencia Laboral</h2>
+
+        <article class="entry">
+          <h3 class="entry-title">{{CARGO_REAL_1}} — {{EMPRESA_1}}</h3>
+          <p class="entry-meta"><span class="entry-dates">{{MM/AAAA}} – {{MM/AAAA o Presente}}</span> · {{UBICACION_1}} · {{MODALIDAD_1}}</p>
+          <ul class="bullets">
+            <li>{{LOGRO_O_RESPONSABILIDAD_1_A}}</li>
+            <li>{{LOGRO_O_RESPONSABILIDAD_1_B}}</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3 class="entry-title">{{CARGO_REAL_2}} — {{EMPRESA_2}}</h3>
+          <p class="entry-meta"><span class="entry-dates">{{MM/AAAA}} – {{MM/AAAA}}</span> · {{UBICACION_2}} · {{MODALIDAD_2}}</p>
+          <ul class="bullets">
+            <li>{{LOGRO_O_RESPONSABILIDAD_2_A}}</li>
+            <li>{{LOGRO_O_RESPONSABILIDAD_2_B}}</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Proyectos Destacados</h2>
+
+        <article class="entry">
+          <h3 class="entry-title">{{NOMBRE_PROYECTO_1}}</h3>
+          <p class="entry-meta"><span class="entry-dates">{{MM/AAAA}} – {{MM/AAAA}}</span> · {{CONTEXTO_O_EMPRESA_PROYECTO_1}}</p>
+          <p class="entry-subtitle">Demo en vivo: <a class="project-link" href="{{ENLACE_PROYECTO_1}}">{{DISPLAY_ENLACE_PROYECTO_1}}</a> · {{ALCANCE_PROYECTO_1}}</p>
+          <ul class="bullets">
+            <li>{{CONTRIBUCION_INDIVIDUAL_Y_HERRAMIENTAS_PROYECTO_1}}</li>
+            <li>{{RESULTADO_OBSERVABLE_PROYECTO_1}}</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Educación</h2>
+
+        <article class="entry">
+          <h3 class="entry-title">{{CARRERA_O_TITULO}} — {{INSTITUCION}}</h3>
+          <p class="entry-meta"><span class="entry-dates">{{MM/AAAA}} – {{MM/AAAA o Presente}}</span></p>
+          <ul class="bullets">
+            <li>{{ESTADO_AVANCE_O_LOGROS_ACADEMICOS}}</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Idiomas</h2>
+        <ul class="compact-list">
+          <li><strong>{{IDIOMA_NATIVO}}:</strong> Nativo.</li>
+          <li><strong>{{SEGUNDO_IDIOMA}}:</strong> {{NIVEL_Y_CERTIFICADO}}.</li>
         </ul>
-      </div>
-    </section>
+      </section>
 
-    <section class="section">
-      <h2 class="section-title">Proyectos y Logros Destacados</h2>
-
-      <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">{{NOMBRE_PROYECTO_1}}</div>
-          <div class="entry-meta">{{CONTEXTO_O_EMPRESA_PROYECTO_1}} · {{FECHAS_PROYECTO_1}}</div>
-        </div>
-        <div class="entry-subtitle">{{ENLACE_O_ALCANCE_PROYECTO_1}}</div>
-        <ul class="bullets">
-          <li>{{CONTRIBUCION_INDIVIDUAL_Y_HERRAMIENTAS_PROYECTO_1}}</li>
-          <li>{{RESULTADO_OBSERVABLE_PROYECTO_1}}</li>
+      <section class="section">
+        <h2 class="section-title">Certificaciones</h2>
+        <ul class="compact-list">
+          <li><strong>{{CERTIFICACION_1}}</strong> — {{ENTIDAD_EMISORA_1}} ({{MM/AAAA}}).</li>
         </ul>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">Educación</h2>
-
-      <div class="entry">
-        <div class="entry-header">
-          <div class="entry-title">{{CARRERA_O_TITULO}} — {{INSTITUCION}}</div>
-          <div class="entry-meta">{{FECHAS_ESTUDIO}}</div>
-        </div>
-        <ul class="bullets">
-          <li>{{ESTADO_AVANCE_O_LOGROS_ACADEMICOS}}</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">Certificaciones e Idiomas</h2>
-      <ul class="compact-list">
-        <li><strong>{{CERTIFICACION_1}}:</strong> {{ENTIDAD_EMISORA_1}} ({{ANIO_1}}).</li>
-        <li><strong>Idiomas:</strong> {{IDIOMA_NATIVO}} (Nativo) · {{SEGUNDO_IDIOMA}} ({{NIVEL_Y_CERTIFICADO}}).</li>
-      </ul>
-    </section>
+      </section>
+    </main>
   </div>
 </body>
 </html>

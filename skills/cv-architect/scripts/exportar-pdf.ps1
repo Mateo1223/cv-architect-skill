@@ -3,7 +3,13 @@
   [string]$InputHtml,
 
   [Parameter(Mandatory = $false)]
-  [string]$OutputPdf
+  [string]$OutputPdf,
+
+  [Parameter(Mandatory = $false)]
+  [switch]$SkipAtsCheck,
+
+  [Parameter(Mandatory = $false)]
+  [string]$Keywords
 )
 
 $ErrorActionPreference = "Stop"
@@ -63,4 +69,29 @@ if (-not (Test-Path -LiteralPath $OutputPdf) -or (Get-Item -LiteralPath $OutputP
 }
 
 Write-Output "PDF generado correctamente: $OutputPdf ($((Get-Item -LiteralPath $OutputPdf).Length) bytes)"
+
+if (-not $SkipAtsCheck) {
+  $validator = Join-Path $PSScriptRoot "validar-ats.py"
+  if (Test-Path -LiteralPath $validator) {
+    $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $pythonCmd) {
+      $pythonCmd = Get-Command py -ErrorAction SilentlyContinue
+    }
+    if ($pythonCmd) {
+      $pyArgs = @($validator, $OutputPdf)
+      if (-not [string]::IsNullOrWhiteSpace($Keywords)) {
+        $pyArgs += @("--keywords", $Keywords)
+      }
+      Write-Output "Ejecutando validación ATS..."
+      & $pythonCmd.Source @pyArgs
+      if ($LASTEXITCODE -ne 0) {
+        Write-Error "La validación ATS detectó errores críticos (FAIL)."
+        exit $LASTEXITCODE
+      }
+    } else {
+      Write-Warning "Python no está disponible en PATH; se omite la validación ATS automática."
+    }
+  }
+}
+
 exit 0

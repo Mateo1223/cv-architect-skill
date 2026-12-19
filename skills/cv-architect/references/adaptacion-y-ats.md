@@ -32,18 +32,37 @@ Cada postulación vive en su propia subcarpeta con nombre ordenado:
 
 Un CV ATS-friendly debe ser igualmente limpio para un parser automático y atractivo para una lectura humana de 10 segundos:
 
-- **Estructura de 1 sola columna:** sin columnas laterales, sin tablas de maquetación, sin barras de porcentaje ni estrellas de nivel.
-- **Encabezados estándar reconocibles:**
-  - Español: `Perfil Profesional`, `Habilidades`, `Experiencia Laboral`, `Proyectos Destacados`, `Educación` (o `Formación Académica`), `Certificaciones e Idiomas`.
-  - Inglés: `Professional Summary`, `Skills`, `Work Experience`, `Featured Projects`, `Education`, `Certifications & Languages`.
+- **Estructura de 1 sola columna y flujo vertical:** sin columnas laterales, sin tablas de maquetación, sin barras de porcentaje ni estrellas de nivel. Evitá `display: flex; justify-content: space-between` para alinear fechas a la derecha, porque extractores por coordenadas (`pdfminer`, PDFBox, Workday) pueden desprender la fecha y ubicarla debajo del subtítulo.
+- **HTML semántico para Tagged PDF:**
+  - Incluí `<meta name="author">` y `<meta name="description">` en `<head>` como metadatos HTML y para motores compatibles (Chromium headless exporta `<title>` a `/Title`).
+  - Usá `<h1>` para el nombre, `<h2>` para los títulos de sección, `<h3>` para cada cargo/proyecto/estudio, `<address>` para contacto, `<main>` para el cuerpo y `<article>` por entrada, evitando que el árbol `/StructTreeRoot` quede lleno de `/NonStruct`.
+- **Desactivación de ligaduras y tamaños seguros para OCR:**
+  - Desactivá ligaduras en CSS (`font-variant-ligatures: none; -webkit-font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;`) para evitar glifos compuestos (`fi`, `fl`, `ffi`) que rompen búsquedas en otros sistemas operativos o fuentes.
+  - Mantené cuerpo `>= 9.2pt–9.5pt` y metadatos/contacto `>= 8.85pt–9pt` para minimizar errores si un ATS viejo recurre a OCR.
+- **Encabezados estándar reconocibles y `Idiomas` separado:**
+  - Español: `Perfil Profesional`, `Habilidades`, `Experiencia Laboral`, `Proyectos Destacados`, `Educación` (o `Formación Académica`), `Idiomas`, `Certificaciones`.
+  - Inglés: `Professional Summary`, `Skills`, `Work Experience`, `Featured Projects`, `Education`, `Languages`, `Certifications`.
+  - Mantené **`Idiomas` / `Languages`** como sección propia y separada de `Certificaciones` para que el parser no deje vacío el campo de idiomas.
+- **Reglas de tokenización y títulos limpios:**
+  - **Prohibido unir tecnologías con `/` sin espacios** (ej. `Git/GitHub`, `ESLint/Prettier/Husky`, `TS/React/NestJS`). Separá cada término con coma (`Git, GitHub, ESLint, Prettier, Husky`) y usá nombres canónicos junto a siglas cuando aplique (`TypeScript`, `APIs REST`).
+  - **No pongas `|` ni URLs dentro del título** de un cargo, empresa o proyecto (pueden interpretarse como delimitador de columna o parte del nombre del empleador). Ubicá URLs en la línea de metadatos/subtítulo.
+- **Reglas de fechas y cronología:**
+  - Usá orden **cronológico inverso estricto**.
+  - **Jamás mezcles dos rangos discontinuos en una misma entrada laboral** (ej. `sep. 2026 – Actualidad · ene. 2021 – ene. 2022`). Dividí cada etapa en su propia entrada cronológica.
+  - Usá formato inequívoco `MM/AAAA – MM/AAAA` (o `Presente` / `Present`) y nunca omitas el año inicial (ej. evitar `abr.–jun. 2026`).
+- **`Proyectos` vs. `Experiencia Laboral` y *Knockout Questions*:**
+  - La mayoría de los ATS calculan los años de experiencia **solo** desde `Experiencia Laboral`, no desde `Proyectos Destacados`. No inventes cargos ni traslades proyectos académicos a experiencia laboral; tené esto en cuenta al responder preguntas eliminatorias (*knockout / killer questions*) en el formulario.
 - **Extensión recomendada:**
   - **1 página A4** si el perfil es inicial, con poca experiencia o apunta a un aviso muy concreto donde sobra contenido secundario.
   - **2 páginas A4 equilibradas** si existen múltiples proyectos/experiencias relevantes. **Regla estricta:** evitá siempre una segunda página con apenas 2–6 líneas sueltas; ajustá espaciado o sintetizá bullets secundarios para cerrar limpio en 1 o 2 páginas llenas.
+- **Nombre de archivo limpio:** usá nombres ASCII sin espacios ni tildes (ej. `CV-Nombre-Apellido-Empresa-Rol.pdf`).
 - **Jerarquía y saltos de página (CSS print):**
   - Usar `break-after: avoid` en títulos de sección (`.section-title`).
   - Usar `break-inside: avoid` en bloques individuales (`.entry`).
-  - Verificar en el HTML que líneas de contacto con separadores `·` o `|` no queden partidas en el PDF dejando un símbolo colgando al inicio de línea.
-- **Inspección visual obligatoria del PDF:**
+  - Verificar en el HTML que líneas de contacto con separadores `·` no queden partidas en el PDF dejando un símbolo colgando al inicio de línea.
+- **Validación ATS automática e inspección visual obligatoria:**
+  - Los scripts de exportación ejecutan automáticamente `validar-ats.py` (si Python está disponible) para verificar `ToUnicode` CMaps, Tagged PDF (`/H1`, `/H2`, `/H3`, `/Title`), extracción dual (`pypdf` + `pdfminer`), ausencia de ligaduras rotas, integridad/orden de fechas, tokens con `/`, pipes `|` y enlaces clicables.
+  - En Fase 5, corré `validar-ats.py` con `--keywords "kw1,kw2,..."` para auditar cobertura literal de la oferta antes de enviar.
   - Si tu entorno permite leer PDFs o renderizar páginas, abrí el `.pdf` generado tras cada exportación y comprobá: márgenes parejos, enlaces clicables, tipografía nítida, cero cortes en medio de una experiencia y equilibrio visual entre páginas.
 
 ---

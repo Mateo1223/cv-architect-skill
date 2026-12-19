@@ -1,12 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-  echo "Uso: $0 <entrada.html> [salida.pdf]" >&2
+SKIP_ATS_CHECK=0
+KEYWORDS=""
+POSITIONAL=()
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --skip-ats-check)
+      SKIP_ATS_CHECK=1
+      shift
+      ;;
+    --keywords)
+      if [ "$#" -lt 2 ]; then
+        echo "Error: --keywords requiere una lista separada por comas." >&2
+        exit 1
+      fi
+      KEYWORDS="$2"
+      shift 2
+      ;;
+    --keywords=*)
+      KEYWORDS="${1#*=}"
+      shift
+      ;;
+    *)
+      POSITIONAL+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [ "${#POSITIONAL[@]}" -lt 1 ] || [ "${#POSITIONAL[@]}" -gt 2 ]; then
+  echo "Uso: $0 <entrada.html> [salida.pdf] [--skip-ats-check] [--keywords \"kw1,kw2\"]" >&2
   exit 1
 fi
 
-INPUT_HTML="$1"
+INPUT_HTML="${POSITIONAL[0]}"
 if [ ! -f "$INPUT_HTML" ]; then
   echo "Error: no se encontró el archivo HTML de entrada: $INPUT_HTML" >&2
   exit 1
@@ -16,8 +45,8 @@ INPUT_DIR="$(cd "$(dirname "$INPUT_HTML")" && pwd)"
 INPUT_BASE="$(basename "$INPUT_HTML")"
 RESOLVED_HTML="${INPUT_DIR}/${INPUT_BASE}"
 
-if [ "$#" -eq 2 ] && [ -n "${2:-}" ]; then
-  OUT_ARG="$2"
+if [ "${#POSITIONAL[@]}" -eq 2 ] && [ -n "${POSITIONAL[1]:-}" ]; then
+  OUT_ARG="${POSITIONAL[1]}"
   OUT_DIR_RAW="$(dirname "$OUT_ARG")"
   OUT_BASE="$(basename "$OUT_ARG")"
   mkdir -p "$OUT_DIR_RAW"
@@ -72,3 +101,20 @@ fi
 
 BYTES="$(wc -c < "$OUTPUT_PDF" | tr -d ' ')"
 echo "PDF generado correctamente: $OUTPUT_PDF ($BYTES bytes)"
+
+if [ "$SKIP_ATS_CHECK" -eq 0 ]; then
+  SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+  VALIDATOR="${SCRIPT_DIR}/validar-ats.py"
+  if [ -f "$VALIDATOR" ]; then
+    if command -v python3 >/dev/null 2>&1; then
+      echo "Ejecutando validación ATS..."
+      if [ -n "$KEYWORDS" ]; then
+        python3 "$VALIDATOR" "$OUTPUT_PDF" --keywords "$KEYWORDS"
+      else
+        python3 "$VALIDATOR" "$OUTPUT_PDF"
+      fi
+    else
+      echo "Aviso: python3 no está disponible; se omite la validación ATS automática." >&2
+    fi
+  fi
+fi

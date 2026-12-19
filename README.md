@@ -37,7 +37,8 @@ cv-architect-skill/
         │   └── plantilla-postulacion.md
         └── scripts/
             ├── exportar-pdf.ps1
-            └── exportar-pdf.sh
+            ├── exportar-pdf.sh
+            └── validar-ats.py
 ```
 
 La especificación completa del flujo para agentes vive en [SKILL.md](./skills/cv-architect/SKILL.md), bajo licencia [MIT](./LICENSE).
@@ -58,7 +59,7 @@ mi-cv/
 ├── cv-base/                       # CV genérico base (.md, .html y .pdf)
 ├── postulaciones/                 # Adaptaciones por empresa y puesto (YYYY-MM-empresa-rol/)
 │   └── README.md
-└── scripts/                       # Copias locales de exportar-pdf.ps1 / exportar-pdf.sh
+└── scripts/                       # Copias locales de exportar-pdf.ps1 / exportar-pdf.sh y validar-ats.py
 ```
 
 ---
@@ -99,11 +100,13 @@ Copiá la carpeta `skills/cv-architect/` dentro del directorio de skills de tu a
 - **Cursor**: copiá la carpeta en `.cursor/skills/cv-architect/` (o `.agents/skills/cv-architect/`).
 - **Fallback universal**: si tu herramienta aún no descubre carpetas de skills automáticamente, adjuntá o referenciá `./skills/cv-architect/SKILL.md` al iniciar la conversación.
 
-### Requisitos opcionales para exportar a PDF
+### Requisitos opcionales para exportar a PDF y validar ATS
 
 Para convertir el HTML del CV a PDF A4 de forma local sin depender de servicios externos, necesitás tener instalado al menos uno de estos navegadores:
 - **Windows:** Google Chrome o Microsoft Edge (PowerShell 5.1+).
 - **macOS / Linux:** Google Chrome, Chromium o Microsoft Edge (`bash` + permisos de ejecución con `chmod +x scripts/exportar-pdf.sh`).
+
+Para la validación ATS automática post-exportación (`validar-ats.py`), se recomienda **Python 3** con `pypdf` y `pdfminer.six` (opcional; si faltan, la exportación continúa con aviso no bloqueante).
 
 ---
 

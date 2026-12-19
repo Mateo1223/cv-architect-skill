@@ -62,11 +62,11 @@ Metodología integral para construir, auditar, mantener y adaptar currículums c
 ### Fase 4 — Generación del CV Base ATS y PDF
 1. Crear `cv-base/CV-[Nombre]-Base.md` como respaldo legible en texto plano/Markdown.
 2. Crear `cv-base/CV-[Nombre]-Base.html` usando [plantilla-cv-ats.html](./resources/plantilla-cv-ats.html) (1 columna, CSS variables personalizables, reglas `@page` A4 y `break-inside: avoid`).
-3. Copiar a `scripts/` el exportador del sistema del usuario ([exportar-pdf.ps1](./scripts/exportar-pdf.ps1) en Windows o [exportar-pdf.sh](./scripts/exportar-pdf.sh) en macOS/Linux) y ejecutarlo para generar `cv-base/CV-[Nombre]-Base.pdf`.
-4. Inspeccionar visualmente el PDF resultante y ajustar espaciado/contenido si queda una última página casi vacía o un salto incómodo.
+3. Copiar a `scripts/` el exportador del sistema del usuario ([exportar-pdf.ps1](./scripts/exportar-pdf.ps1) en Windows o [exportar-pdf.sh](./scripts/exportar-pdf.sh) en macOS/Linux) junto con [validar-ats.py](./scripts/validar-ats.py), y ejecutar el exportador para generar `cv-base/CV-[Nombre]-Base.pdf` (corre la auditoría ATS automáticamente si Python está disponible).
+4. Revisar el reporte de `validar-ats.py` (sin `FAIL` ni `WARN` evitables) e inspeccionar visualmente el PDF resultante; ajustar espaciado/contenido si queda una última página casi vacía o un salto incómodo.
 
 ### Fase 5 — Adaptación por Oferta y Sincronización Externa (opcional)
-1. Para cada búsqueda laboral, seguir [adaptacion-y-ats.md](./references/adaptacion-y-ats.md) y [plantilla-postulacion.md](./resources/plantilla-postulacion.md) creando `postulaciones/YYYY-MM-empresa-rol/` con `oferta.md`, `notas-adaptacion.md`, el CV adaptado (`.md`, `.html`, `.pdf`) y actualizando `postulaciones/README.md`.
+1. Para cada búsqueda laboral, seguir [adaptacion-y-ats.md](./references/adaptacion-y-ats.md) y [plantilla-postulacion.md](./resources/plantilla-postulacion.md) creando `postulaciones/YYYY-MM-empresa-rol/` con `oferta.md`, `notas-adaptacion.md`, el CV adaptado (`.md`, `.html`, `.pdf`) y actualizando `postulaciones/README.md`. Al exportar, pasar `-Keywords "kw1,kw2,..."` (PowerShell) o `--keywords "kw1,kw2,..."` (Bash/Python) a `validar-ats.py` para verificar cobertura literal de la oferta.
 2. Si el usuario solicita alinear LinkedIn o actualizar su PDF en Drive/nube, aplicar estrictamente las reglas de sincronización segura (en LinkedIn, desactivar **"Notificar a la red"** en cada cambio; en Drive, actualizar el archivo existente en el lugar cuando aplique).
 
 ---
@@ -75,6 +75,7 @@ Metodología integral para construir, auditar, mantener y adaptar currículums c
 
 - [ ] Todos los hechos del CV coinciden 100 % con datos confirmados en `PERFIL-MAESTRO.md`.
 - [ ] Cero exclusiones reintroducidas, cero DNI/códigos internos/secretos filtrados.
-- [ ] HTML generado en 1 sola columna ATS-friendly y PDF exportado con tamaño > 0 bytes.
+- [ ] HTML semántico (`<h1>`, `<h2>`, `<h3>`, `<address>`, `<meta name="author">`) en 1 sola columna con flujo vertical, ligaduras desactivadas y PDF exportado con tamaño > 0 bytes.
+- [ ] `validar-ats.py` ejecutado sin `FAIL` (y en adaptaciones, validado con `--keywords` de la oferta).
 - [ ] PDF inspeccionado visualmente (si el entorno lo permite): sin cortes feos ni páginas huérfanas de 2–5 líneas.
 - [ ] Si se tocó LinkedIn o Drive, se confirmó la regla de no notificar a la red / no duplicar archivos.
